@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2023","module":"NodeNext","jsx":"react-jsx","strict":true,"allowJs":true,"allowImportingTsExtensions":true,"noEmit":true,"skipLibCheck":true,"types":["node","react","react-dom"]},"include":["src","server.mts"]}

@@ -1,0 +1,39 @@
+.duo-controls{display:grid;gap:6px}
+.duo-controls .row{min-width:0;gap:6px}
+.duo-controls .row button{min-height:22px}
+.duo-controls .duo-voice{color:#ffb971;min-width:0}
+.duo-voice span,.duo-list button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duo-voice .lucide-check{color:#88dbb4}
+.gen.rapid .duo-go{width:100%;gap:8px}
+.duo-go small{font-size:11px;font-weight:500;color:#693b14}
+.gen.rapid:has(.duo-go)>button.primary{height:30px;font-size:12px;background:transparent;color:#ffc58f;border-color:#59412f}
+.gen.rapid:has(.duo-go)>.primary kbd{color:#f7c293;border-color:#805232}
+.gen.rapid:has(.duo-go) .rapid-options{order:-1}
+.gen.rapid:has(.duo-go) .duo-controls{min-width:0}
+.gen.rapid:has(.duo-go) .duo-controls .row{overflow:hidden}
+.duo-controls{grid-template-columns:minmax(0,1fr)}
+.duo-controls .row button:last-child{flex-shrink:0}
+.gen.rapid .pair-dialog button.primary{height:42px}
+.gen.rapid .pair-dialog p{text-align:left}
+@media(min-width:1001px) and (max-height:930px){
+ .panel:has(.duo-controls){padding-block:18px 12px;gap:13px}
+ .panel:has(.duo-go){gap:12px}
+ .gen.rapid:has(.duo-go){gap:5px;padding-top:0}
+}
+.gen.rapid:has(.duo-go)>button.primary:hover{background:#37281e;color:#ffd4ae}
+.gen.rapid:has(.duo-go)>button.primary kbd{color:#ffca99;border-color:#654931}
+.gen.rapid:has(.duo-go)>button.primary .q-dot{display:none}
+.duo-search input{min-width:0;flex:1}
+.duo-list{max-height:310px;overflow:auto;display:grid;gap:6px}
+.duo-list button{border-radius:7px;padding:11px;background:#1a1b1f;text-align:left;justify-content:space-between;gap:8px;min-width:0}
+.duo-list button:hover{background:#35291f;color:var(--amber)}
+.duo-list .mono{color:#999daa;font-size:11px}
+.duo-unlink{font-size:12px;justify-self:start;color:#b1b3be}
+.pair-dialog .web-id .row{max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.pair-dialog button{font-size:13px}
+@media(min-width:1001px) and (max-height:820px){
+ .panel:has(.duo-controls){gap:10px;padding-top:15px}
+ .panel:has(.duo-go){gap:8px}
+ .gen.rapid:has(.duo-go){gap:4px}
+}
+@media(max-width:540px){.duo-list button{flex-direction:column;align-items:start;gap:4px}.duo-list span{max-width:100%}.pair-dialog h2{font-size:15px}}

@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@apify/mcpc": "0.8.0"
+  }
+}

@@ -1,0 +1,117 @@
+import {chromium} from 'playwright-core'
+import fs from 'node:fs'
+import {spawn} from 'node:child_process'
+import {once} from 'node:events'
+import assert from 'node:assert/strict'
+import {resolve,join} from 'node:path'
+import {tmpdir} from 'node:os'
+const temp=fs.mkdtempSync(join(tmpdir(),'gvs-qa-'))
+const port=String(49000+Math.floor(Math.random()*1000))
+const host='http://127.0.0.1:'+port
+const server=spawn(process.execPath,[process.env.GVS_TEST_SERVER||'server.mts'],{windowsHide:true,env:{...process.env,OPENAI_API_KEY:'',ELEVENLABS_API_KEY:'',GVS_PORT:port,GVS_DATA:temp}})
+server.stderr.pipe(process.stderr)
+let browser,page
+fs.mkdirSync('qa',{recursive:true})
+try{
+ await Promise.race([once(server.stdout,'data',{signal:AbortSignal.timeout(12000)}),once(server,'exit').then(()=>{throw Error('Startup failed')})])
+ server.stdout.resume()
+ browser=await chromium.launch({executablePath:process.env.EDGE_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true})
+ page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true})
+ page.setDefaultTimeout(6500)
+ const errors=[]
+ page.on('pageerror',e=>{errors.push(e.message);console.error(e)})
+ page.on('console',m=>{if(m.type()==='error')console.error(m.text())})
+ await page.goto(host)
+ const by=(name,role='button')=>page.getByRole(role,{name,exact:true})
+ const click=name=>by(name).click()
+ const snap=async name=>await page.screenshot({path:'qa/'+name+'.png',fullPage:true})
+ const stable=async()=>{await page.locator('.peaks').waitFor();await page.evaluate(()=>document.fonts.ready)}
+ await stable()
+ for(const [width,height] of [[1440,900],[1280,720],[1024,768],[390,844]]){
+  await page.setViewportSize({width,height});await snap('studio'+width)
+  const dims=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth,document.documentElement.scrollHeight,document.querySelector('textarea').scrollHeight,document.querySelector('textarea').clientHeight])
+  console.log(dims)
+  assert.equal(dims[0],dims[1])
+ }
+ if(!process.argv.includes('--snapshot')){
+ await page.setViewportSize({width:1366,height:800})
+ await page.locator('.circle').click()
+ await page.waitForFunction(()=>document.querySelector('audio').currentTime>.1)
+ await page.locator('.circle').click()
+ const download=async(key)=>{
+  let [item]=await Promise.all([page.waitForEvent('download'),by('导出 WAV','link').click()])
+  const b=fs.readFileSync(await item.path())
+  console.log(item.suggestedFilename(),b.length)
+  assert.equal(b.readUInt16LE(22),1);assert.equal(b.readUInt32LE(24),24000);assert.equal(b.readUInt16LE(34),16)
+  assert(item.suggestedFilename().includes('_'+key+'_'))
+  return b
+ }
+ const wet=await download('RadioB');fs.writeFileSync('qa/reference.wav',wet)
+ await click('原声')
+ await stable()
+ assert.deepEqual(await download('Clean'),fs.readFileSync('assets/island.wav'))
+ assert(wet.length>fs.statSync('assets/island.wav').size)
+ await click('效果');await stable()
+ await page.locator('.panel select').last().selectOption('Recorder')
+ await stable();await download('Recorder')
+ await page.locator('.panel select').first().selectOption('ElevenLabs')
+ await click('生成配音')
+ await page.getByRole('dialog').waitFor()
+ await snap('keys')
+ await click('取消')
+ await page.locator('.role').nth(1).click()
+ await by('台词','textbox').fill('This is a test. Check the dock.')
+ await click('本机试读')
+ await snap('local')
+ await click('生成试读')
+ await page.locator('.peaks').waitFor({timeout:16000})
+ const voiceTest=await download('Close');fs.writeFileSync('qa/offline.wav',voiceTest)
+ await page.locator('.role').nth(2).click()
+ await page.locator('[type=file]').setInputFiles('assets/island.wav')
+ await click('导入录音');await stable()
+ await download('Broadcast');await page.locator('.panel select').last().selectOption('RadioC');await stable();await download('RadioC')
+ await page.locator('.add').click()
+ await page.getByPlaceholder('如 码头守卫').fill('无线电测试员')
+ await page.locator('dialog select').selectOption('OpenAI')
+ await click('保存角色')
+ await page.locator('h1',{hasText:'无线电测试员'}).waitFor()
+ await page.locator('.panel select').nth(1).selectOption('sage')
+ await by('台词','textbox').fill('Station five.')
+ await page.locator('.subinfo',{hasText:'草稿已保存'}).waitFor()
+ await page.reload()
+ await page.locator('h1',{hasText:'无线电测试员'}).waitFor()
+ assert.equal(await by('台词','textbox').inputValue(),'Station five.')
+ assert.equal(await page.locator('.panel select').nth(1).inputValue(),'sage')
+ await page.locator('.hero button').click()
+ await click('归档此角色');await click('归档角色')
+ await page.locator('[title=已归档]').waitFor()
+ assert.equal(await page.locator('.role').count(),3)
+ await page.locator('[title=已归档]').click()
+ await click('恢复角色')
+ await page.locator('h1',{hasText:'无线电测试员'}).waitFor()
+ assert.equal(await page.locator('.role').count(),4)
+ await click('录音库')
+ await snap('library')
+ assert.equal(await page.locator('.record').count(),3)
+ await page.locator('input[type=search]').fill('test')
+ await page.locator('.record').nth(1).waitFor({state:'hidden'})
+ assert.equal(await page.locator('.record').count(),1)
+ await page.locator('.record').click();await stable()
+ assert.equal(await by('台词','textbox').inputValue(),'This is a test. Check the dock.')
+ await page.locator('.role').nth(0).click()
+ await click('API 设置');await page.getByLabel('ElevenLabs API Key').fill('fake-not-an-api-key')
+ await click('保存设置')
+ await click('生成配音')
+ await page.getByLabel('Voice ID',{exact:false}).fill('exampleVoice01234')
+ await click('保存音色')
+ await click('生成配音')
+ assert(await page.getByRole('dialog').innerText().then(v=>v.includes('确认生成配音')))
+ await click('取消')
+ await click('API 设置');await click('清除此密钥');await click('取消')
+ assert(!(await (await fetch(host+'/api/state')).json()).status.ElevenLabs)
+ }
+ assert.deepEqual(errors,[])
+ console.log('Browser QA passed')
+} catch(e){if(page){await page.screenshot({path:'qa/failure.png',fullPage:true});console.log((await page.locator('body').innerText()).slice(-500))}throw e}
+finally{await browser?.close();server.kill();if(server.exitCode===null)await once(server,'close').catch(()=>{});if(resolve(temp).startsWith(resolve(tmpdir())+'\\gvs-qa-'))fs.rmSync(temp,{recursive:true,force:true,maxRetries:3})}
+

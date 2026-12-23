@@ -1,0 +1,21 @@
+.quick-first button,.rapid button:not(.primary),.disconnect,.quick-summary button{font-size:12px;gap:5px}
+.quick-first button,.quick-summary button{color:var(--amber)}
+.quick-first .lucide,.rapid .lucide,.quick-summary .lucide,.disconnect .lucide{width:14px;height:14px}
+.quick-first button:hover,.quick-summary button:hover{color:#ffd1a3}
+.gen.rapid{gap:9px;padding-top:6px}
+.rapid-options,.rapid-tools{gap:4px;justify-content:space-between}
+.rapid-options button,.rapid-tools button{min-height:24px}
+.rapid-options [aria-pressed=true] svg{color:var(--amber)}
+.rapid .primary{gap:10px;padding-inline:6px}
+.q-dot{width:10px;height:10px;background:#492a16;border-radius:50%;box-shadow:0 0 0 3px #48260920}
+.rapid kbd{font:550 11px "Segoe UI",sans-serif;padding:2px 5px;border:1px solid #78461777;border-radius:5px;color:#58320f}
+.rapid-tools button{color:#afb2be}
+.rapid-tools button:hover{color:#fff}
+.disconnect{color:#9cdab9;padding:6px 10px;border:1px solid #325346;border-radius:7px;background:#192821}
+.disconnect:hover{background:#254436}
+.quick-summary{display:grid;gap:9px;min-width:0}
+.quick-summary .row span{display:flex;align-items:center;gap:5px;color:#90dbb3;font-size:13px}
+.quick-summary p{overflow-wrap:anywhere}
+@media(max-height:820px){.gen.rapid{padding-top:0;gap:6px}}
+@media(max-width:1000px){.disconnect span{display:none}.disconnect{padding:7px}}
+@media(max-width:550px){.topRight:has(.disconnect){gap:5px}.rapid-tools button,.rapid-options button{min-height:31px}}

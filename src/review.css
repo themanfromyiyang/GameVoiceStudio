@@ -1,0 +1,29 @@
+.web-dialog.pair-dialog[open]{width:min(660px,95vw)}
+.pair-review{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.review-take{display:flex;flex-direction:column;gap:9px;padding:12px 14px;border-radius:12px;background:#16171b;border:1px solid #393b43;min-width:0;min-height:139px}
+.review-take.chosen{border-color:#b87b46;background:linear-gradient(145deg,#362a21,#201e1d)}
+.review-take.receiving{border:1px dashed #9f704c}
+.review-head{display:flex;align-items:center;justify-content:space-between;color:#aeb1bc;gap:5px;font-size:12px}
+.review-head strong{display:grid;place-items:center;border-radius:6px;background:#2c2f35;color:#e4e7ed;font-size:14px;width:24px;height:24px}
+.review-take.chosen strong{background:var(--amber);color:#251a12}
+.review-listen{width:100%;height:40px;gap:11px;border-radius:6px}
+.review-play{width:31px;height:31px;flex-shrink:0;display:grid;place-items:center;border-radius:50%;background:var(--amber);color:#211812}
+.review-play .lucide{width:15px;height:15px}
+.review-play .lucide-play{margin-left:2px}
+.review-listen:enabled:hover .review-play{background:#ffca92}
+.review-bars{height:38px;flex:1;display:flex;align-items:center;justify-content:space-between;min-width:0}
+.review-bars i{width:1%;background:#f3a867;border-radius:2px}
+.review-bars i.heard{background:#ffe2bf}
+.review-select{width:100%;border:1px solid #41444d;border-radius:7px;color:#dfe1e8;background:#292b31;min-height:32px;font-size:13px;font-weight:550;gap:5px}
+.review-select:enabled:hover{border-color:#b18058;color:#ffcb9f}
+.review-select[aria-pressed=true]{background:#473325;border-color:#815737;color:#ffbf83}
+.review-select .lucide{width:15px;height:15px}
+.review-placeholder{flex:1;display:grid;place-items:center;color:#626571}
+.review-placeholder .lucide{width:26px;height:26px}
+.receiving .review-placeholder,.receiving .review-head{color:var(--amber)}
+.review-take .error{font-size:12px}
+@media(max-width:500px){
+ .pair-review{gap:8px}.review-take{padding:9px;gap:7px;min-height:125px}
+ .review-listen{gap:6px}.review-play{width:27px;height:27px}.review-head{font-size:11px}
+ .review-bars i{width:2%}.review-bars i:nth-child(2n){display:none}
+}
